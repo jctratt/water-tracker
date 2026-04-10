@@ -769,14 +769,16 @@ QLabel#pace_good  { color: #3fb950; font-size: 12px; font-family: monospace; }
 QLabel#pace_warn  { color: #d29922; font-size: 12px; font-family: monospace; }
 QLabel#pace_bad   { color: #f85149; font-size: 12px; font-family: monospace; }
 QLabel#evening    { color: #d29922; font-size: 11px; font-family: monospace; }
+QLabel#remaining  { color: #c9d1d9; font-size: 12px; font-weight: bold; font-family: 'JetBrains Mono', 'Noto Mono', monospace; }
 QProgressBar {
     border: 1px solid #30363d;
     border-radius: 6px;
     background: #161b22;
     height: 14px;
     text-align: center;
-    color: #c9d1d9;
-    font-size: 10px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
     font-family: monospace;
 }
 QProgressBar::chunk {
@@ -1117,7 +1119,7 @@ if HAS_QT:
             bar.setRange(0, 100)
             bar.setValue(percent)
             bar.setFormat(f"{format_oz(drunk)} / {TARGET_OZ} oz  ({percent}%)")
-            bar.setFixedHeight(20)
+            bar.setFixedHeight(24)
             if percent >= 75:
                 chunk_color = "#3fb950"
             elif percent >= 40:
@@ -1126,7 +1128,17 @@ if HAS_QT:
                 chunk_color = "#f85149"
             bar.setStyleSheet(bar.styleSheet() + f"QProgressBar::chunk {{ background: {chunk_color}; }}")
             self.bar = bar
-            root.addWidget(bar)
+
+            remaining_inline = QLabel(format_oz(remaining))
+            remaining_inline.setObjectName("remaining")
+            remaining_inline.setFixedWidth(36)
+            remaining_inline.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            self.remaining_label = remaining_inline
+            bar_row = QHBoxLayout()
+            bar_row.setSpacing(6)
+            bar_row.addWidget(bar)
+            bar_row.addWidget(remaining_inline)
+            root.addLayout(bar_row)
 
             chart_label = QLabel("Hourly: expected vs consumed")
             chart_label.setObjectName("status")
@@ -1140,10 +1152,6 @@ if HAS_QT:
             self.pace_label = pace_label
             root.addWidget(pace_label)
 
-            remaining_label = QLabel(f"   {format_oz(remaining)} oz remaining to goal")
-            remaining_label.setObjectName("status")
-            self.remaining_label = remaining_label
-            root.addWidget(remaining_label)
 
             hours = active_hours_list()
             near_end = hours[-2:] if len(hours) >= 2 else hours
@@ -1332,7 +1340,7 @@ if HAS_QT:
             self.bar.setStyleSheet(
                 "QProgressBar {"
                 "  border: 1px solid #30363d; border-radius: 6px; background: #161b22;"
-                "  height: 14px; text-align: center; color: #c9d1d9; font-size: 10px; font-family: monospace;"
+                "  height: 14px; text-align: center; color: #ffffff; font-size: 12px; font-weight: bold; font-family: monospace;"
                 "}"
                 f"QProgressBar::chunk {{ background: {chunk_color}; border-radius: 5px; }}"
             )
@@ -1344,7 +1352,7 @@ if HAS_QT:
             self.pace_label.style().polish(self.pace_label)
             self.pace_label.update()
 
-            self.remaining_label.setText(f"   {format_oz(remaining)} oz remaining to goal")
+            self.remaining_label.setText(format_oz(remaining))
 
             if within_active_hours(now) and drunk < TARGET_OZ:
                 next_text, sip = next_reminder_label_text(

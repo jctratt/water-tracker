@@ -2,7 +2,7 @@
 
 A small KDE Plasma hydration tracker for tracking daily water intake.
 
-This repository contains a lightweight shell wrapper and Python popup/tray UI for logging water in ounces, showing progress toward a 101 oz daily target, and optionally running as a persistent KDE system tray app.
+This repository contains a lightweight shell wrapper and Python popup/tray UI for logging water in ounces, showing progress toward a 101 oz daily target, and optionally running as a persistent KDE system tray app. The popup now shows the remaining ounces inline beside the progress bar for clearer progress visibility.
 
 The current pacing model aims for steady hydration across the active day rather than front-loading most of the target into the morning.
 
